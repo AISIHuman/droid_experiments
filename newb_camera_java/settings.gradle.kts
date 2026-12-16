@@ -19,3 +19,4 @@ rootProject.name = "newb_camera_java"
 
 // Two independent example apps. Neither depends on the other.
 include(":camera2_basic")
+include(":camerax_basic")
