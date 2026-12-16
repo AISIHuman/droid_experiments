@@ -23,4 +23,6 @@ android {
 dependencies {
     implementation("androidx.core:core-ktx:1.17.0")
     implementation("androidx.activity:activity-ktx:1.11.0")
+
+    testImplementation("junit:junit:4.13.2")
 }

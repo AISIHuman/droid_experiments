@@ -19,4 +19,23 @@ object Orientation {
         Surface.ROTATION_270 -> 270
         else -> 0
     }
+
+    /**
+     * Snap a raw OrientationEventListener angle (0..359) to 0, 90, 180 or 270.
+     * Example: 44 -> 0, 46 -> 90, 350 -> 0.
+     */
+    fun roundToRightAngle(degrees: Int): Int = ((degrees + 45) / 90 * 90) % 360
+
+    /**
+     * How many degrees to turn the saved JPEG so it looks upright.
+     * Formula from the CaptureRequest.JPEG_ORIENTATION docs.
+     *
+     * @param sensorDegrees camera SENSOR_ORIENTATION
+     * @param deviceDegrees how the phone is held, already 0/90/180/270
+     * @param isFront       the front camera turns the opposite way (it faces you)
+     */
+    fun jpegOrientation(sensorDegrees: Int, deviceDegrees: Int, isFront: Boolean): Int {
+        val device = if (isFront) -deviceDegrees else deviceDegrees
+        return (sensorDegrees + device + 360) % 360 // +360 keeps it positive
+    }
 }
