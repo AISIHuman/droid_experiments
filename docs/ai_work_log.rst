@@ -6,6 +6,15 @@ Agents record their sessions here, newest first. This file is edited and
 committed on the source branch (``trunk``), not in a worktree.
 
 
+2026-12-16 newb_camera examples (branch ``t3/newb-camera-examples``)
+=====================================================================
+
+- Wrote ``docs/newb_camera_design.rst`` and ``docs/newb_camera_worklog.rst``
+  for two learning apps (Camera2 and CameraX) in ``newb_camera/``.
+- Waiting on user approval of the design and its open questions before
+  Phase 1 starts.
+
+
 2026-12-16 home lab 2027 setup (branch ``t3/homelab-2027-setup``)
 ==================================================================
 
