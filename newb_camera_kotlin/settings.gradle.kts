@@ -15,7 +15,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "newb_camera"
+rootProject.name = "newb_camera_kotlin"
 
 // Two independent example apps. Neither depends on the other.
 include(":camera2_basic")
