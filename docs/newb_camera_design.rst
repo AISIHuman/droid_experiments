@@ -2,7 +2,7 @@
 newb_camera: Camera Examples Design
 ==================================
 
-:Status: Draft, waiting for user approval
+:Status: Approved 2026-12-16 (minSdk 29, Views, emulator-only testing)
 :Branch: ``t3/newb-camera-examples``
 :Worklog: ``docs/newb_camera_worklog.rst``
 
@@ -155,7 +155,11 @@ Classes
 ``Camera2Controller``
     Owns everything Camera2:
 
-    - A background ``HandlerThread`` so camera calls do not block the UI.
+    - Camera2 callbacks run on the main thread (``context.mainExecutor``);
+      one thread means open and close can never race. Only saving the
+      JPEG runs on a background ``HandlerThread``. (Changed during the
+      build from "all camera calls on a background thread", which needed
+      a lock like Google's sample.)
     - Picks the camera id for the wanted ``LENS_FACING``.
     - Picks a preview size (the largest 4:3 size up to 1920 wide) and a
       JPEG size (the largest 4:3 size).
