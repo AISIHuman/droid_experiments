@@ -1,8 +1,8 @@
-===========
-newb_camera
-===========
+==================
+newb_camera_kotlin
+==================
 
-Two small Android camera apps that do the same job in two ways:
+Two small Android camera apps, written in Kotlin, that do the same job in two ways:
 
 - ``camera2_basic``: the Camera2 API, used directly.
 - ``camerax_basic``: Jetpack CameraX.
@@ -14,13 +14,15 @@ either one out on its own.
 
 Design: ``../docs/newb_camera_design.rst``
 
+The same apps in Java: ``../newb_camera_java``
+
 
 Build and run
 =============
 
 Needs JDK 17+ and the Android SDK (platform 36). Point
 ``local.properties`` at your SDK (``sdk.dir=/path/to/android-sdk``),
-or open the ``newb_camera`` folder in Android Studio.
+or open the ``newb_camera_kotlin`` folder in Android Studio.
 
 ::
 
