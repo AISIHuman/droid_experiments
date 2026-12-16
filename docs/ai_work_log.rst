@@ -12,8 +12,9 @@ committed on the source branch (``trunk``), not in a worktree.
 - Renamed ``newb_camera/`` to ``newb_camera_kotlin/`` on the branch and
   added ``newb_camera_java/``: the same two apps in Java. Build, lint,
   tests and emulator check pass; see ``docs/newb_camera_java_worklog.rst``.
-- Waiting on user review before merge to ``trunk``. The user's manual
-  folder rename in the ``trunk`` checkout must be cleared first.
+- Merged to ``trunk`` (ff) and pushed to gitea and GitHub. The user's
+  manual rename copy was moved to ``var/newb_camera_kotlin.user-rename``
+  (ignored, not deleted).
 
 
 2026-12-16 newb_camera examples (branch ``t3/newb-camera-examples``)
