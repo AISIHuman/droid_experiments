@@ -67,6 +67,18 @@ class Camera2Controller(
         previewSurface = null
     }
 
+    /** Flip between back and front camera: close, change lens, open again. */
+    fun switchCamera() {
+        if (!wantOpen) return
+        close()
+        lensFacing = if (lensFacing == CameraMetadata.LENS_FACING_BACK) {
+            CameraMetadata.LENS_FACING_FRONT
+        } else {
+            CameraMetadata.LENS_FACING_BACK
+        }
+        open()
+    }
+
     /** Re-apply the preview matrix, e.g. after the display rotated. */
     fun updatePreviewTransform() {
         val displayDegrees = Orientation.surfaceRotationToDegrees(textureView.display?.rotation ?: Surface.ROTATION_0)

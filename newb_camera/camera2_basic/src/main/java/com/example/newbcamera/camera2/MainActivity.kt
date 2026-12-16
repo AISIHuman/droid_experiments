@@ -2,9 +2,11 @@ package com.example.newbcamera.camera2
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.hardware.display.DisplayManager
 import android.os.Bundle
 import android.view.TextureView
 import android.view.View
+import android.widget.Button
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
@@ -21,6 +23,7 @@ import androidx.core.view.updatePadding
 class MainActivity : ComponentActivity() {
 
     private lateinit var camera: Camera2Controller
+    private lateinit var displayManager: DisplayManager
 
     // Shows the system "allow camera?" dialog. If allowed, onResume() runs
     // next (the dialog paused us) and opens the camera.
@@ -35,6 +38,11 @@ class MainActivity : ComponentActivity() {
         keepButtonsAboveNavigationBar()
 
         camera = Camera2Controller(this, findViewById<TextureView>(R.id.textureView))
+        // Rotating the phone recreates this activity; keep the chosen lens.
+        savedInstanceState?.let { camera.lensFacing = it.getInt(KEY_LENS, camera.lensFacing) }
+        displayManager = getSystemService(DisplayManager::class.java)
+
+        findViewById<Button>(R.id.switchButton).setOnClickListener { camera.switchCamera() }
 
         // Ask once, on first launch (not again after every rotation).
         if (savedInstanceState == null && !hasCameraPermission()) {
@@ -44,12 +52,28 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        displayManager.registerDisplayListener(displayListener, null)
         if (hasCameraPermission()) camera.open()
     }
 
     override fun onPause() {
         camera.close() // always give the camera back when we leave the screen
+        displayManager.unregisterDisplayListener(displayListener)
         super.onPause()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(KEY_LENS, camera.lensFacing)
+    }
+
+    // Turning the phone straight from one landscape side to the other (90 -> 270)
+    // does NOT recreate the activity, so the preview would end up upside down.
+    // The display listener still hears about it; re-apply the preview matrix.
+    private val displayListener = object : DisplayManager.DisplayListener {
+        override fun onDisplayChanged(displayId: Int) = camera.updatePreviewTransform()
+        override fun onDisplayAdded(displayId: Int) = Unit
+        override fun onDisplayRemoved(displayId: Int) = Unit
     }
 
     private fun hasCameraPermission() =
@@ -64,5 +88,9 @@ class MainActivity : ComponentActivity() {
             view.updatePadding(bottom = basePadding + navBar.bottom)
             insets
         }
+    }
+
+    private companion object {
+        const val KEY_LENS = "lens_facing"
     }
 }
