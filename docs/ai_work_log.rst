@@ -11,8 +11,11 @@ committed on the source branch (``trunk``), not in a worktree.
 
 - Wrote ``docs/newb_camera_design.rst`` and ``docs/newb_camera_worklog.rst``
   for two learning apps (Camera2 and CameraX) in ``newb_camera/``.
-- Waiting on user approval of the design and its open questions before
-  Phase 1 starts.
+- Design approved (minSdk 29, Views, emulator only). All 7 phases done on
+  the branch: 13 commits, build + lint + 5 JVM tests pass, emulator
+  results in ``docs/newb_camera_worklog.rst``.
+- Waiting on user review before merge to ``trunk``. Front camera in
+  landscape still needs a real-phone check (emulator fake scene).
 
 
 2026-12-16 home lab 2027 setup (branch ``t3/homelab-2027-setup``)
