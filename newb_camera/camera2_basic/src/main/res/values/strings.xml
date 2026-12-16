@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="switch_camera">Switch</string>
+    <string name="capture">Capture</string>
+    <string name="permission_denied">Camera permission is needed to show the preview</string>
+</resources>
