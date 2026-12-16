@@ -50,7 +50,8 @@ ViewModels, a shared library module, and custom error screens.
 
 One Gradle project with two application modules::
 
-    newb_camera/
+    newb_camera_kotlin/           (newb_camera_java/ has the same layout,
+                                  with .java files and package newbcamerajava)
       settings.gradle.kts         includes both modules
       build.gradle.kts            plugin versions only
       gradle.properties
@@ -285,3 +286,21 @@ Dependencies: ``androidx.camera:camera-camera2``,
 3. Package name ``com.example.newbcamera.*`` OK?
 4. Is a test device available, or should the manual check be done on
    the emulator only?
+
+
+10. Java version
+================
+
+Added 2026-12-16 at the user's request. ``newb_camera_kotlin/`` (renamed
+from ``newb_camera/``) keeps the Kotlin apps; ``newb_camera_java/`` has the
+same two apps in Java, with the same classes, comments and behaviour.
+
+- Package and app id ``com.example.newbcamerajava.*``, app labels end in
+  "(Java)", so both versions can be installed side by side.
+- Dependencies are ``androidx.core:core`` and ``androidx.activity:activity``
+  (not the ``-ktx`` versions).
+- Callbacks use ``java.util.function.Consumer`` / ``IntConsumer`` instead
+  of Kotlin lambdas, so no extra interfaces are needed.
+- Camera2 calls that throw ``CameraAccessException`` are caught and logged
+  where they happen.
+- Gradle build files stay as ``.kts`` (the Android default).

@@ -15,7 +15,7 @@ Legend: ``[ ]`` to do, ``[x]`` done, ``[-]`` dropped.
 Phase 1: Gradle project skeleton
 ================================
 
-- [x] ``newb_camera/`` root: ``settings.gradle.kts``, root
+- [x] ``newb_camera/`` (now ``newb_camera_kotlin/``) root: ``settings.gradle.kts``, root
   ``build.gradle.kts``, ``gradle.properties``, Gradle wrapper,
   ``.gitignore``
 - [x] ``camera2_basic`` module: manifest, empty ``MainActivity``,
@@ -71,7 +71,7 @@ Phase 6: CameraX photo capture and rotation
 Phase 7: Docs and device check
 ==============================
 
-- [x] ``newb_camera/README.rst``: build, run, reading order for each app
+- [x] ``newb_camera/README.rst`` (now ``newb_camera_kotlin/``): build, run, reading order for each app
 - [x] Manual test table from the design, results recorded below
 - [x] Any bugs found go in ``docs/bugs/``
 
