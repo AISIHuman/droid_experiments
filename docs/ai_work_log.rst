@@ -14,8 +14,12 @@ committed on the source branch (``trunk``), not in a worktree.
 - Design approved (minSdk 29, Views, emulator only). All 7 phases done on
   the branch: 13 commits, build + lint + 5 JVM tests pass, emulator
   results in ``docs/newb_camera_worklog.rst``.
-- Waiting on user review before merge to ``trunk``. Front camera in
-  landscape still needs a real-phone check (emulator fake scene).
+- Merged to ``trunk`` (ff). Front camera in landscape still needs a
+  real-phone check (emulator fake scene).
+- Rewrote the author on all commits to the GitHub noreply address,
+  force-pushed gitea, and pushed ``trunk`` to the new public repo
+  ``github.com/AISIHuman/droid_experiments`` (remote ``github``).
+  The old history is kept in branch ``backup/pre-author-rewrite``.
 
 
 2026-12-16 home lab 2027 setup (branch ``t3/homelab-2027-setup``)
