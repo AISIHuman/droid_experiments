@@ -2,6 +2,7 @@ package com.example.newbcamera.camera2
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.ImageFormat
 import android.graphics.SurfaceTexture
 import android.hardware.camera2.CameraCaptureSession
 import android.hardware.camera2.CameraCharacteristics
@@ -11,21 +12,28 @@ import android.hardware.camera2.CameraMetadata
 import android.hardware.camera2.CaptureRequest
 import android.hardware.camera2.params.OutputConfiguration
 import android.hardware.camera2.params.SessionConfiguration
+import android.media.ImageReader
+import android.net.Uri
+import android.os.Handler
+import android.os.HandlerThread
 import android.util.Log
 import android.util.Size
 import android.view.Surface
 import android.view.TextureView
 
 /**
- * Everything Camera2 lives here: pick a camera, open it, and stream the
- * preview into a TextureView.
+ * Everything Camera2 lives here: pick a camera, open it, stream the preview
+ * into a TextureView, and take photos.
  *
  * Threading: Camera2 callbacks run on the main thread (context.mainExecutor).
- * They are short, and one thread means open/close can never race.
+ * They are short, and one thread means open/close can never race. Only the
+ * slow part, writing the JPEG to storage, runs on a background thread.
  */
 class Camera2Controller(
     private val context: Context,
     private val textureView: TextureView,
+    private val deviceOrientation: DeviceOrientation,
+    private val onPhotoSaved: (Uri?) -> Unit, // called on the main thread
 ) {
     private val cameraManager = context.getSystemService(CameraManager::class.java)
 
@@ -39,6 +47,12 @@ class Camera2Controller(
     private var device: CameraDevice? = null
     private var session: CameraCaptureSession? = null
     private var previewSurface: Surface? = null
+    private var imageReader: ImageReader? = null // receives the JPEG photos
+
+    // Background thread for saving photos, and the main thread for replies.
+    private var saveThread: HandlerThread? = null
+    private val mainHandler = Handler(context.mainLooper)
+    private val photoSaver = PhotoSaver(context)
 
     // Facts about the open camera, needed for rotation maths.
     private var sensorOrientation = 0
@@ -48,6 +62,7 @@ class Camera2Controller(
     /** Start the camera. Call only after CAMERA permission is granted. */
     fun open() {
         wantOpen = true
+        saveThread = HandlerThread("PhotoSaver").apply { start() }
         // The TextureView's surface may not exist yet; if not, wait for it.
         if (textureView.isAvailable) {
             openCamera()
@@ -65,6 +80,35 @@ class Camera2Controller(
         device = null
         previewSurface?.release()
         previewSurface = null
+        // Let a photo that is being saved finish, then close the reader.
+        saveThread?.quitSafely()
+        saveThread?.join()
+        saveThread = null
+        imageReader?.close()
+        imageReader = null
+    }
+
+    /** Take one photo. The result arrives later through onPhotoSaved. */
+    fun takePhoto() {
+        val camera = device ?: return
+        val session = session ?: return
+        val reader = imageReader ?: return
+
+        val isFront = lensFacing == CameraMetadata.LENS_FACING_FRONT
+        val request = camera.createCaptureRequest(CameraDevice.TEMPLATE_STILL_CAPTURE).apply {
+            addTarget(reader.surface)
+            set(CaptureRequest.CONTROL_AF_MODE, afMode)
+            // Tell the camera how to turn the JPEG so it looks upright.
+            set(
+                CaptureRequest.JPEG_ORIENTATION,
+                Orientation.jpegOrientation(sensorOrientation, deviceOrientation.degrees, isFront),
+            )
+        }.build()
+
+        // A full camera app would first lock focus and run auto-exposure
+        // "precapture" here, and wait for both. We rely on continuous
+        // auto-focus and auto-exposure to keep the example short.
+        session.capture(request, null, null)
     }
 
     /** Flip between back and front camera: close, change lens, open again. */
@@ -117,6 +161,8 @@ class Camera2Controller(
         sensorOrientation = chars.get(CameraCharacteristics.SENSOR_ORIENTATION) ?: 0
         val sizes = chars.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)!!
         previewSize = pick4by3(sizes.getOutputSizes(SurfaceTexture::class.java), maxWidth = 1920)
+        val jpegSize = pick4by3(sizes.getOutputSizes(ImageFormat.JPEG))
+        imageReader = createImageReader(jpegSize)
         // Continuous auto-focus if the camera has it (fixed-focus front cameras do not).
         val afModes = chars.get(CameraCharacteristics.CONTROL_AF_AVAILABLE_MODES) ?: IntArray(0)
         afMode = if (CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_PICTURE in afModes) {
@@ -155,7 +201,9 @@ class Camera2Controller(
         previewSurface = surface
         updatePreviewTransform()
 
-        val outputs = listOf(OutputConfiguration(surface))
+        // Two outputs: the preview, and the ImageReader for photos.
+        val reader = imageReader ?: return
+        val outputs = listOf(OutputConfiguration(surface), OutputConfiguration(reader.surface))
         val config = SessionConfiguration(
             SessionConfiguration.SESSION_REGULAR,
             outputs,
@@ -182,6 +230,21 @@ class Camera2Controller(
             set(CaptureRequest.CONTROL_AF_MODE, afMode)
         }.build()
         session.setRepeatingRequest(request, null, null)
+    }
+
+    // An ImageReader is a Surface the camera can write JPEGs into.
+    private fun createImageReader(size: Size): ImageReader {
+        val reader = ImageReader.newInstance(size.width, size.height, ImageFormat.JPEG, 2)
+        reader.setOnImageAvailableListener({ r ->
+            // Runs on the save thread. Copy the bytes out, then free the Image.
+            val bytes = r.acquireNextImage().use { image ->
+                val buffer = image.planes[0].buffer
+                ByteArray(buffer.remaining()).also { buffer.get(it) }
+            }
+            val uri = photoSaver.save(bytes)
+            mainHandler.post { onPhotoSaved(uri) }
+        }, Handler(saveThread!!.looper))
+        return reader
     }
 
     // Largest 4:3 size no wider than maxWidth. Falls back to the first size.

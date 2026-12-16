@@ -23,6 +23,7 @@ import androidx.core.view.updatePadding
 class MainActivity : ComponentActivity() {
 
     private lateinit var camera: Camera2Controller
+    private lateinit var deviceOrientation: DeviceOrientation
     private lateinit var displayManager: DisplayManager
 
     // Shows the system "allow camera?" dialog. If allowed, onResume() runs
@@ -37,12 +38,17 @@ class MainActivity : ComponentActivity() {
         setContentView(R.layout.activity_main)
         keepButtonsAboveNavigationBar()
 
-        camera = Camera2Controller(this, findViewById<TextureView>(R.id.textureView))
+        deviceOrientation = DeviceOrientation(this)
+        camera = Camera2Controller(this, findViewById<TextureView>(R.id.textureView), deviceOrientation) { uri ->
+            val text = if (uri != null) getString(R.string.photo_saved) else getString(R.string.photo_failed)
+            Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
+        }
         // Rotating the phone recreates this activity; keep the chosen lens.
         savedInstanceState?.let { camera.lensFacing = it.getInt(KEY_LENS, camera.lensFacing) }
         displayManager = getSystemService(DisplayManager::class.java)
 
         findViewById<Button>(R.id.switchButton).setOnClickListener { camera.switchCamera() }
+        findViewById<Button>(R.id.captureButton).setOnClickListener { camera.takePhoto() }
 
         // Ask once, on first launch (not again after every rotation).
         if (savedInstanceState == null && !hasCameraPermission()) {
@@ -53,12 +59,14 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         displayManager.registerDisplayListener(displayListener, null)
+        deviceOrientation.enable()
         if (hasCameraPermission()) camera.open()
     }
 
     override fun onPause() {
         camera.close() // always give the camera back when we leave the screen
         displayManager.unregisterDisplayListener(displayListener)
+        deviceOrientation.disable()
         super.onPause()
     }
 

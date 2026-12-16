@@ -3,4 +3,6 @@
     <string name="switch_camera">Switch</string>
     <string name="capture">Capture</string>
     <string name="permission_denied">Camera permission is needed to show the preview</string>
+    <string name="photo_saved">Photo saved to Pictures/NewbCamera</string>
+    <string name="photo_failed">Could not save the photo</string>
 </resources>
